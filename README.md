@@ -2,7 +2,7 @@
 learn from your favorite tech companies
 
 ## what is this
-you could use an RSS reader but what's the fun in that? An hourly systemd timer on my devbox reads the reviewed official feeds and blog listings, calls GPT-6 Luna to generate a short summary, and stores the data in supabase. there's a little next.js app hosted on vercel that lets you browse the data.
+you could use an RSS reader but what's the fun in that? An hourly systemd timer on my devbox reads the reviewed official feeds and blog listings, calls GPT-6 Luna to generate a short summary, and stores the data in supabase. Browse it at [rsrch.space/engblogs](https://rsrch.space/engblogs), inside the rsrch app. This repository owns the scheduled collector and source catalog.
 
 ![diagram](https://github.com/ishan0102/engblogs/assets/47067154/75f172ad-2214-48b7-9f76-1ac297b7f300)
 
@@ -88,3 +88,7 @@ On November 20, 2026, tested the same three public articles (Anthropic evaluatio
 Calculated from actual API usage, including cache writes. Luna used 8,515 input tokens (8,506 cache-write tokens) and 250 output tokens; no cache hits. At [official Luna standard rates](https://developers.openai.com/api/docs/models/gpt-6-luna), ordinary input is $0.10/M tokens, 30-minute cache writes $0.125/M, cached reads $0.01/M, and output $0.50/M. Cache writes replace ordinary input charges for those tokens; do not add both. Rates checked November 20, 2026.
 
 At the measured Luna average, 30 / 50 / 100 new AI-summarized articles per day project to **$0.36 / $0.59 / $1.19 per 30 days**. These are volume scenarios, not an observed monthly bill. A sustained full batch of 20 every hour would be about $5.71/month at the same average; article limits are not a dollar spending cap. Initial 120-day catch-up is extra usage. Publisher-only excerpts and already imported posts make no generation call. Failed model calls can still incur charges. Run status retains model and token totals.
+
+## Storage
+
+`public.engblogs_posts` keeps titles, source links, publication dates, companies, concise summaries and tags. Article bodies and RSS descriptions are used only in memory while summarizing; they are never stored. The former full-text backfill script has been removed. Deduplication checks only current feed candidates in batches, rather than downloading the whole archive every hour. The rsrch frontend reads this same dedicated table and caches browse pages for 30 minutes.

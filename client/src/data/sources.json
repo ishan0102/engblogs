@@ -148,10 +148,10 @@
   },
   {
     "company": "GitHub",
-    "link": "https://github.blog/engineering.atom",
+    "link": "https://github.blog/engineering/feed/",
     "logo_url": "https://dqxhcdxglrnakhzmzwvu.supabase.co/storage/v1/object/public/engblogs-company-logos/github.png?t=2023-11-04T03%3A16%3A30.774Z",
     "active": true,
-    "reviewed_at": "2026-11-20"
+    "reviewed_at": "2026-12-01"
   },
   {
     "company": "Google AI",

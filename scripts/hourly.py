@@ -43,19 +43,20 @@ def config():
     return values
 
 
-def existing_links(db):
-    links, offset = set(), 0
-    while True:
-        rows = db.table('engblogs_posts').select('id,link').order('id').range(offset, offset + 999).execute().data
-        links.update(row['link'] for row in rows)
-        if len(rows) < 1000:
-            return links
-        offset += len(rows)
+def existing_links(db, candidates):
+    # Check only links present in this run's feeds, not the entire growing archive.
+    links = sorted(candidates)
+    known = set()
+    for start in range(0, len(links), 100):
+        rows = db.table('engblogs_posts').select('link').in_('link', links[start:start + 100]).execute().data
+        known.update(row['link'] for row in rows)
+    return known
 
 
 def prepare(row, client, model):
     started = time.monotonic()
-    article = {key: value for key, value in row.items() if not key.startswith('_')}
+    # Publisher bodies stay transient: the database is an index, not an archive.
+    article = {key: row[key] for key in ('title', 'link', 'company', 'published_at')}
     excerpt = row.get('description', '')
     text = row.get('_feed_text', '')
     if row.get('_content_mode') == 'publisher_summary':
@@ -71,9 +72,9 @@ def prepare(row, client, model):
             raise ValueError('No usable article text or publisher excerpt')
         # A short RSS description is not the full article. Display it verbatim,
         # label the provenance, and avoid paying an LLM to embellish it.
-        return {**article, 'full_text': None, 'summary': 'Publisher summary: ' + excerpt[:2000], 'buzzwords': []}, {}, time.monotonic() - started
+        return {**article, 'summary': 'Publisher summary: ' + excerpt[:2000], 'buzzwords': []}, {}, time.monotonic() - started
     insights, usage = get_post_insights(client, row['title'], text, model=model, with_usage=True)
-    return {**article, 'full_text': text, **insights}, usage, time.monotonic() - started
+    return {**article, **insights}, usage, time.monotonic() - started
 
 
 def ingest(args, stats):
@@ -88,8 +89,7 @@ def ingest(args, stats):
             feeds = [feed for feed in feeds if feed['company'] in args.source]
             if len(feeds) != len(set(args.source)):
                 raise ValueError('Unknown or inactive source')
-        known = existing_links(db)
-        stats.update(model=model, feeds=len(feeds), existing=len(known))
+        stats.update(model=model, feeds=len(feeds))
         candidates = {}
         with ThreadPoolExecutor(max_workers=8) as pool:
             jobs = {pool.submit(read_source, feed): feed['company'] for feed in feeds}
@@ -100,13 +100,16 @@ def ingest(args, stats):
                     stats['invalid_entries'] += invalid
                     stats['feeds_ok'] += 1
                     for row in rows:
-                        if row['link'] not in known and row['published_at'] >= (datetime.now(timezone.utc).date() - timedelta(days=args.lookback_days)).isoformat():
+                        if row['published_at'] >= (datetime.now(timezone.utc).date() - timedelta(days=args.lookback_days)).isoformat():
                             candidates.setdefault(row['link'], row)
                 except Exception as error:
                     stats['feed_errors'].append({'company': company, 'error': type(error).__name__, 'http_status': getattr(getattr(error, 'response', None), 'status_code', None)})
                     print(f'Feed warning: {company}: {type(error).__name__}', flush=True)
         if not stats['feeds_ok']:
             raise RuntimeError('All feeds failed')
+        known = existing_links(db, candidates)
+        stats['existing'] = len(known)
+        candidates = {link: row for link, row in candidates.items() if link not in known}
         retry_path = args.state_dir / 'article-retries.json'
         retries = json.loads(retry_path.read_text()) if retry_path.exists() else {}
         retries = {link: until for link, until in retries.items()
