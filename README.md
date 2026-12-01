@@ -1,4 +1,4 @@
-# engblogs.dev
+# Engblogs collector
 learn from your favorite tech companies
 
 ## what is this
@@ -49,11 +49,11 @@ The timer runs one minute after activation and hourly with up to 45 seconds of j
 Failed article fetches or invalid summaries are deferred for six hours in `article-retries.json`, so broken recent articles do not consume every run's budget. Fatal provider errors never enter that per-article cooldown. Backlog drains within the same limits on later hourly runs. For an explicit bounded catch-up, use `--max-new 100 --max-attempts 120`; never start a second process beside the timer. Feed history is limited to what each publisher includes in RSS. Existing posts are not resummarized. Confirm new rows on the site (its page cache can take up to 30 minutes), then rerun to verify the new links are skipped.
 
 ## contribute
-please do! run `bun run dev` in the `client` folder to start the webapp. the `scripts` folder contains the code to fetch data from RSS feeds, which you can repurpose for any RSS feeds you want.
+The browsing UI now lives in [rsrch.space](https://github.com/ishan0102/rsrch.space). Run `bun run dev` in that repository’s `client` folder for UI work. This repository maintains the scheduled collector, source catalog and temporary redirects; its legacy `client/src` UI is no longer deployed.
 
 ## Sources
 
-The reviewed catalog lives in [`client/src/data/sources.json`](client/src/data/sources.json). Both the importer and website use its active list, so retiring a broken source also removes it from browsing and filtering. Historical articles and company rows are preserved; no deletions or schema changes are needed.
+The reviewed catalog lives in [`client/src/data/sources.json`](client/src/data/sources.json). The importer uses its active list. The rsrch website keeps its browsing source list in `client/lib/engblogs-sources.json`; update that list when changing the active catalog. Historical articles and company rows are preserved; no deletions or schema changes are needed.
 
 The November 2026 refresh has **47 active sources**, including Anthropic Engineering, Cursor, Thinking Machines, Hugging Face, Google Research, Modal, Together AI, Replicate, Mistral, Allen AI, NVIDIA Developer, Vercel, Linear, Ramp, ClickHouse, Supabase, Datadog and Microsoft Research. Working engineering sources such as Cloudflare, Stripe, GitHub, Meta, Netflix and Jane Street remain.
 
@@ -95,4 +95,4 @@ At the measured Luna average, 30 / 50 / 100 new AI-summarized articles per day p
 
 ## Former website
 
-The Vercel project for engblogs.dev now serves static permanent redirects without installing dependencies, building Next.js, running functions, or querying the database to rsrch.space/engblogs. Privacy and support URLs have matching destinations for existing mobile-app links. Keep the redirect until the old domain expires; the rsrch app is the only browsing UI. Update App Store website, privacy and support URLs before retiring the domain.
+The Vercel project for engblogs.dev now serves static permanent redirects without installing dependencies, building Next.js, running functions, or querying the database to rsrch.space/engblogs. Privacy and support URLs have matching destinations for existing mobile-app links. Keep the redirect until the old domain expires; the rsrch app is the only browsing UI. Auto-renew was disabled in Porkbun on December 1, 2026; the domain expires July 5, 2027. Update App Store website, privacy and support URLs before that expiry. GitHub project metadata now points to rsrch, and the standalone project entry has been removed from the personal website.

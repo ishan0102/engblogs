@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     "summaries of the latest blog articles from your favorite tech companies.",
   openGraph: {
     type: "website",
-    url: "https://www.engblogs.dev",
+    url: "https://rsrch.space/engblogs",
     siteName: "engblogs",
     images: [
       {
         url: "/thumbnail.png",
-        alt: "engblogs.dev homepage",
+        alt: "rsrch space engineering links",
       },
     ],
   },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   icons: "/favicon.png",
-  metadataBase: new URL("https://engblogs.dev"),
+  metadataBase: new URL("https://rsrch.space/engblogs"),
 };
 
 export default function RootLayout({

@@ -4,7 +4,7 @@ export default function Privacy() {
       <div className="flex max-w-3xl flex-col gap-4">
         <h1 className="text-2xl font-bold">Privacy Policy</h1>
         <p>
-          At engblogs, accessible from https://www.engblogs.dev/, one of our
+          At engblogs, accessible from https://rsrch.space/engblogs, one of our
           main priorities is the privacy of our visitors. This Privacy Policy
           document contains types of information that is collected and recorded
           by engblogs and how we use it.
