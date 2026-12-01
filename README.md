@@ -92,3 +92,7 @@ At the measured Luna average, 30 / 50 / 100 new AI-summarized articles per day p
 ## Storage
 
 `public.engblogs_posts` keeps titles, source links, publication dates, companies, concise summaries and tags. Article bodies and RSS descriptions are used only in memory while summarizing; they are never stored. The former full-text backfill script has been removed. Deduplication checks only current feed candidates in batches, rather than downloading the whole archive every hour. The rsrch frontend reads this same dedicated table and caches browse pages for 30 minutes.
+
+## Former website
+
+The Vercel project for engblogs.dev now serves static permanent redirects without installing dependencies, building Next.js, running functions, or querying the database to rsrch.space/engblogs. Privacy and support URLs have matching destinations for existing mobile-app links. Keep the redirect until the old domain expires; the rsrch app is the only browsing UI. Update App Store website, privacy and support URLs before retiring the domain.

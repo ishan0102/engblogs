@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://rsrch.space/engblogs",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "https://rsrch.space/engblogs/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/support",
+      "destination": "https://rsrch.space/engblogs/support",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://rsrch.space/engblogs",
+      "permanent": true
+    }
+  ]
+}
