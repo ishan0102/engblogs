@@ -1,5 +1,4 @@
 import httpx
-import trafilatura
 
 
 def fetch_bytes(url, max_bytes=3_000_000):
@@ -13,7 +12,3 @@ def fetch_bytes(url, max_bytes=3_000_000):
                 raise ValueError('Response exceeds size limit')
             chunks.append(chunk)
         return b''.join(chunks)
-
-
-def scrape_post(link):
-    return trafilatura.extract(fetch_bytes(link))

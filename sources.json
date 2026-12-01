@@ -325,8 +325,7 @@
     "logo_url": "https://dqxhcdxglrnakhzmzwvu.supabase.co/storage/v1/object/public/engblogs-company-logos/openai.png?t=2023-11-04T03%3A18%3A22.888Z",
     "active": true,
     "reviewed_at": "2026-11-20",
-    "content_mode": "publisher_summary",
-    "reason": "Official RSS is current; article pages return 403. Display the exact publisher excerpt rather than inventing a full-article summary."
+    "reason": "Official RSS is current; collect links directly from the feed."
   },
   {
     "company": "Pinterest",

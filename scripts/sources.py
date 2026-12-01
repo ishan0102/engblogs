@@ -10,9 +10,9 @@ from urllib.parse import urljoin, urlparse
 import feedparser
 from lxml import html
 
-from scrape import fetch_bytes
+from fetch import fetch_bytes
 
-CATALOG = Path(__file__).resolve().parents[1] / 'client/src/data/sources.json'
+CATALOG = Path(__file__).resolve().parents[1] / 'sources.json'
 
 
 def active_sources():
@@ -62,7 +62,7 @@ def listing_entries(source, data):
                 continue
             title, link = titles[0].text_content(), node.get('href')
         yield dict(title=title.strip(), link=urljoin(source['link'], link),
-                   published_at=published.isoformat(), description='', _feed_text='')
+                   published_at=published.isoformat())
 
 
 def read_source(source):
@@ -78,14 +78,8 @@ def read_source(source):
             if not entry.get('title') or not entry.get('link') or not stamp:
                 invalid += 1
                 continue
-            description = plain_text(entry.get('summary', ''))
-            content = '\n'.join(plain_text(part.get('value', '')) for part in entry.get('content', []))
-            # Some publishers put the full article in description rather than content:encoded.
-            if len(content) < 500 and len(description) >= 1500:
-                content = description
-            entries.append(dict(title=entry.title, link=urljoin(source['link'], entry.link),
-                                published_at=datetime.fromtimestamp(calendar.timegm(stamp), timezone.utc).date().isoformat(),
-                                description=description, _feed_text=content if len(content) >= 500 else ''))
+            entries.append(dict(title=plain_text(entry.title), link=urljoin(source['link'], entry.link),
+                                published_at=datetime.fromtimestamp(calendar.timegm(stamp), timezone.utc).date().isoformat()))
     today = datetime.now(timezone.utc).date()
     seen = set()
     for row in entries:
@@ -96,7 +90,7 @@ def read_source(source):
         if row['link'] in seen:
             continue
         seen.add(row['link'])
-        rows.append({**row, 'company': source['company'], '_content_mode': source.get('content_mode', 'article')})
+        rows.append({**row, 'company': source['company']})
     if not rows:
         raise ValueError('Source has no valid dated articles')
     latest = max(datetime.fromisoformat(row['published_at']).date() for row in rows)
